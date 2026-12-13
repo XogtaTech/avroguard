@@ -361,11 +361,27 @@ func TestMinInt64CollectionCountIsRefused(t *testing.T) {
 	}
 }
 
-// GO-2026-5047: counts that sum past MaxInt64 across blocks.
+// GO-2026-5047: counts that sum past MaxInt64 across blocks. The sum is
+// checked against what is left of MaxItems before it is added, so a
+// MaxInt64 block after the limit is spent is refused rather than wrapped.
+// A small MaxItems exercises the same comparison as the default; walking
+// the default's four million items made this test the slowest in the
+// package, and it timed out under -race with coverage on a shared runner.
 func TestCumulativeCollectionCountIsBounded(t *testing.T) {
-	payload := cat(zigzag(1<<21), bytes.Repeat([]byte{2}, 1<<21), zigzag(1<<21), bytes.Repeat([]byte{2}, 1<<21),
+	payload := cat(zigzag(4), bytes.Repeat([]byte{2}, 4), zigzag(4), bytes.Repeat([]byte{2}, 4),
 		zigzag(math.MaxInt64))
-	wantErr(t, cat(header(`{"type":"array","items":"long"}`), block(1, payload)), Limits{}, ErrLimit, "items")
+	wantErr(t, cat(header(`{"type":"array","items":"long"}`), block(1, payload)), Limits{MaxItems: 8}, ErrLimit, "items")
+	// The same block with one item to spare is refused at the MaxInt64
+	// count, not earlier: the first two blocks are within the limit.
+	_, err := readAll(t, cat(header(`{"type":"array","items":"long"}`), block(1, payload)), Limits{MaxItems: 9})
+	if !errors.Is(err, ErrLimit) {
+		t.Fatalf("err = %v, want ErrLimit at the MaxInt64 count", err)
+	}
+	// And a sum that lands on the limit exactly is accepted.
+	ok := cat(zigzag(4), bytes.Repeat([]byte{2}, 4), zigzag(4), bytes.Repeat([]byte{2}, 4), zigzag(0))
+	if n, err := readAll(t, cat(header(`{"type":"array","items":"long"}`), block(1, ok)), Limits{MaxItems: 8}); err != nil || n != 1 {
+		t.Fatalf("n=%d err=%v", n, err)
+	}
 }
 
 // A negative count carries a byte size; it must be in range and true.
