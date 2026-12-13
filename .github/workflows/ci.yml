@@ -1,0 +1,68 @@
+# Runs on GitHub (XogtaTech/avroguard) on every push and pull request.
+# ci/check.sh is the gate; this workflow runs it, on the oldest Go that
+# go.mod allows and on the current release.
+#
+# Siblings: none. go.mod has no replace directive; every dependency comes
+# from the module proxy.
+
+name: ci
+
+on:
+  push:
+    branches: [main, "**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ci/check.sh (go ${{ matrix.go }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["go.mod", "1.26.x"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ matrix.go == 'go.mod' && 'go.mod' || '' }}
+          go-version: ${{ matrix.go != 'go.mod' && matrix.go || '' }}
+          check-latest: ${{ matrix.go != 'go.mod' }}
+          cache-dependency-path: go.sum
+
+      - name: ci/check.sh
+        run: sh ci/check.sh
+
+  # GO-2026-5046/5047/5048 are reachable by construction — this package exists
+  # to stand in front of them — and have no fixed hamba/avro release, so they
+  # are a warning. A reachable vulnerability that does have a fixed release
+  # fails the job.
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+          cache-dependency-path: go.sum
+
+      - name: Vulnerability scan
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          out=$("$(go env GOPATH)/bin/govulncheck" ./... 2>&1) || true
+          echo "$out"
+          if echo "$out" | grep -q '^govulncheck:'; then echo "::error::govulncheck could not run"; exit 1; fi
+          if echo "$out" | grep -qE 'Fixed in: [^N]'; then echo "::error::a reachable vulnerability has a fixed release; upgrade it"; exit 1; fi
+          if echo "$out" | grep -q '^Vulnerability #'; then echo "::warning::reachable vulnerabilities with no fixed release yet (listed above)"; fi
