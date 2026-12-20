@@ -40,9 +40,10 @@ because it is larger than a limit the caller chose is the package working.
 
 ## The advisories, and govulncheck
 
-`govulncheck` reports GO-2026-5046/5047/5048 as reachable here, and they
-are: this package calls hamba's decoder, after it has checked the block.
-The CI `govulncheck` job reports them as a warning because no upgrade
-exists; any reachable vulnerability that does have a fixed release fails
-the job. See the README for which check answers which advisory, and for
+Against plain hamba v2.31.0, `govulncheck` reports GO-2026-5046/5047/5048
+as reachable, and they are: this package calls hamba's decoder, after it has
+checked the block. This module's `go.mod` replaces hamba with
+`github.com/xogtatech/avro/v2` v2.31.0-artio.1, which carries the backported
+fixes, so the CI `govulncheck` job is clean and fails on any reachable
+vulnerability. See the README for which check answers which advisory, and for
 when this package should be dropped.
