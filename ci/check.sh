@@ -34,6 +34,5 @@ cat <<'GAPS'
     refused because they are malformed, not because each was shown to break
     the library.
   - Fuzzing beyond the short run above. Longer campaigns are run by hand.
-  - govulncheck. It is a separate CI job, because GO-2026-5046/5047/5048 have
-    no fixed hamba release and are reported there as a warning.
+  - govulncheck. It is a separate CI job.
 GAPS

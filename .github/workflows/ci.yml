@@ -2,8 +2,8 @@
 # ci/check.sh is the gate; this workflow runs it, on the oldest Go that
 # go.mod allows and on the current release.
 #
-# Siblings: none. go.mod has no replace directive; every dependency comes
-# from the module proxy.
+# Siblings: none. Every dependency comes from the module proxy; go.mod's one
+# replace swaps hamba/avro for the XogtaTech fork with the advisory fixes.
 
 name: ci
 
@@ -45,10 +45,8 @@ jobs:
       - name: ci/check.sh
         run: sh ci/check.sh
 
-  # GO-2026-5046/5047/5048 are reachable by construction — this package exists
-  # to stand in front of them — and have no fixed hamba/avro release, so they
-  # are a warning. A reachable vulnerability that does have a fixed release
-  # fails the job.
+  # Any reachable vulnerability fails the job. GO-2026-5046/5047/5048 are
+  # closed by go.mod's replace of hamba/avro with the XogtaTech fork.
   govulncheck:
     name: govulncheck
     runs-on: ubuntu-24.04
@@ -67,9 +65,8 @@ jobs:
           go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
           out=$("$(go env GOPATH)/bin/govulncheck" ./... 2>&1) || true
           echo "$out"
-          if echo "$out" | grep -q '^govulncheck:'; then echo "::error::govulncheck could not run"; exit 1; fi
-          if echo "$out" | grep -qE 'Fixed in: [^N]'; then echo "::error::a reachable vulnerability has a fixed release; upgrade it"; exit 1; fi
-          if echo "$out" | grep -q '^Vulnerability #'; then echo "::warning::reachable vulnerabilities with no fixed release yet (listed above)"; fi
+          if echo "$out" | grep '^govulncheck:' >/dev/null; then echo "::error::govulncheck could not run"; exit 1; fi
+          if echo "$out" | grep '^Vulnerability #' >/dev/null; then echo "::error::reachable vulnerabilities (listed above)"; exit 1; fi
 
   # The unit tests, natively on Windows.
   windows:
