@@ -178,12 +178,12 @@ Drop this package when all of these are true:
 ### The XogtaTech fork
 
 This module's own builds and tests decode with
-[`github.com/xogtatech/avro/v2`][xfork] `v2.31.0-artio.1`: upstream v2.31.0
+[`github.com/xogtatech/avro/v2`][xfork] `v2.31.0-artio.2`: upstream v2.31.0
 plus the three advisory fixes backported from the fork above, module path
 unchanged. `go.mod` selects it with
 
 ```
-replace github.com/hamba/avro/v2 => github.com/xogtatech/avro/v2 v2.31.0-artio.1
+replace github.com/hamba/avro/v2 => github.com/xogtatech/avro/v2 v2.31.0-artio.2
 ```
 
 and `govulncheck` is clean. A `replace` applies only in the main module, so
