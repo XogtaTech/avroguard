@@ -639,8 +639,8 @@ func (d *Decoder) decompress(b []byte) (out []byte, err error) {
 		if d.zstd == nil {
 			z, err := zstd.NewReader(nil,
 				zstd.WithDecoderConcurrency(1),
-				zstd.WithDecoderMaxMemory(uint64(max)), // #nosec G115 -- max is Limits.MaxBlockBytes, checked positive by Limits validation
-				zstd.WithDecoderMaxWindow(uint64(max))) // #nosec G115 -- as above
+				zstd.WithDecoderMaxMemory(uint64(max)), // #nosec G115 -- max is Limits.MaxBlockBytes, which withDefaults makes positive (64 MiB if unset)
+				zstd.WithDecoderMaxWindow(uint64(max))) // #nosec G115 -- the same positive MaxBlockBytes, as the zstd window cap
 			if err != nil {
 				return nil, err
 			}
