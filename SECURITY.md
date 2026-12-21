@@ -2,9 +2,8 @@
 
 ## Supported versions
 
-`main` is where fixes land. This package is pre-1.0 and has no tagged
-releases yet; pin a commit (a pseudo-version) and read the diff before
-moving.
+`main` is where fixes land. This package is pre-1.0; the current release is
+v0.1.1. Pin a release tag and read the diff before moving.
 
 ## Reporting a vulnerability
 
