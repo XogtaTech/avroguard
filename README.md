@@ -27,7 +27,7 @@ before hamba sees it. When hamba ships the fixes, you should stop using it
 [5047]: https://pkg.go.dev/vuln/GO-2026-5047
 [5048]: https://pkg.go.dev/vuln/GO-2026-5048
 
-**Status:** pre-1.0; the latest release is v0.1.1 (`go get github.com/xogtatech/avroguard@v0.1.1`). Go 1.25 or newer.
+**Status:** pre-1.0; the latest release is v0.2.0 (`go get github.com/xogtatech/avroguard@v0.2.0`). Go 1.25 or newer.
 Used by Artio's custody file reader, its file extractor and its DR
 replicator's Iceberg manifest reader.
 
