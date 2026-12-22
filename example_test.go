@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hamba/avro/v2/ocf"
+	"github.com/xogtatech/avro/v2/ocf"
 
 	"github.com/xogtatech/avroguard"
 )

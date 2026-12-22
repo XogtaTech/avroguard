@@ -2,8 +2,8 @@
 # ci/check.sh is the gate; this workflow runs it, on the oldest Go that
 # go.mod allows and on the current release.
 #
-# Siblings: none. Every dependency comes from the module proxy; go.mod's one
-# replace swaps hamba/avro for the XogtaTech fork with the advisory fixes.
+# Siblings: none. Every dependency comes from the module proxy, the XogtaTech
+# hamba/avro fork (github.com/xogtatech/avro/v2) included; go.mod has no replace.
 
 name: ci
 
@@ -105,7 +105,7 @@ jobs:
         run: sh ci/check.sh
 
   # Any reachable vulnerability fails the job. GO-2026-5046/5047/5048 are
-  # closed by go.mod's replace of hamba/avro with the XogtaTech fork.
+  # closed by decoding with the XogtaTech fork, github.com/xogtatech/avro/v2.
   govulncheck:
     needs: changes
     if: needs.changes.outputs.code == 'true'
